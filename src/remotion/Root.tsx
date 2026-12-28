@@ -20,7 +20,7 @@ export const Root: React.FC = () => (
       fps={FPS}
       durationInFrames={1}
       defaultProps={videoDefaults}
-      calculateMetadata={({ props }) => ({ durationInFrames: videoFrames(totalSeconds(sequence(props.timeline, props.brand))) })}
+      calculateMetadata={({ props }: { props: VideoProps }) => ({ durationInFrames: videoFrames(totalSeconds(sequence(props.timeline, props.brand))) })}
     />
     {[...scenes, ...graphicTemplates.slice(1), brandShowcase].map((s) => (
       <Composition
