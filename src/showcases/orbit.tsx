@@ -4,14 +4,15 @@ import { H, W, theme } from '@/scenes/shared'
 import { clamp, eout, seg } from '@/lib/motion'
 import { TileView, Word, tilesOf } from './shared'
 
-// Orbit: the tiles sit on a ring that turns once over the clip.
+// Orbit: the tiles sit on a ring that turns at a fixed speed, once every REV seconds.
 // Tiles near three o'clock swell into large cards; everywhere else they shrink to chips.
 // How large the swell gets breathes in and out, so the ring alternates between a quiet loop and a crowd.
-// The clip loops: the last frame matches the first.
+// A clip that is a whole number of turns long loops: the last frame matches the first.
 
-const N = 20 // tiles on the ring
+const REV = 9 // seconds per turn
+const N = 20 // tiles on the ring, more when there are more graphics
 const R = 400 // ring radius
-const CHIP = 30 // tile size far from the swell
+const CHIP = 64 // tile size far from the swell, smaller when the ring is crowded
 const SPREAD = 0.62 // width of the swell, in radians
 
 export const orbit: Scene = {
@@ -21,22 +22,25 @@ export const orbit: Scene = {
   defaultDuration: 9,
   keyProgress: 0.42,
   needs: null,
-  Component: ({ brand, progress: p, preset }) => {
+  Component: ({ brand, progress: p, preset, seconds }) => {
     const K = theme(preset)
     const uid = useId().replace(/[^\w-]/g, '')
-    const tiles = tilesOf(brand, N)
+    const n = Math.max(N, brand.graphics.length)
+    const tiles = tilesOf(brand, n)
+    const chip = Math.min(CHIP, ((Math.PI * 2 * R) / n) * 0.8)
     const cx = W / 2, cy = H / 2
-    const spin = p * Math.PI * 2
+    const turns = (p * seconds) / REV
+    const spin = turns * Math.PI * 2
     // Swell size breathes between a medium and a large crowd.
-    const swell = 250 + 190 * (0.5 - 0.5 * Math.cos(Math.PI * 2 * (p + 0.12)))
-    const intro = eout(seg(p, 0, 0.06))
+    const swell = 330 + 260 * (0.5 - 0.5 * Math.cos(Math.PI * 2 * (turns + 0.12)))
+    const intro = eout(seg(p * seconds, 0, 0.54))
 
     const cards = tiles.map((tile, i) => {
-      const ang = -Math.PI / 2 + (i / N) * Math.PI * 2 + spin
+      const ang = -Math.PI / 2 + (i / n) * Math.PI * 2 + spin
       // Angular distance to the swell at three o'clock, wrapped to -PI..PI.
       const d = Math.atan2(Math.sin(ang), Math.cos(ang))
       const k = Math.exp(-((d / SPREAD) ** 2))
-      const size = CHIP + swell * k
+      const size = chip + swell * k
       const aspect = tile.kind === 'image' ? clamp(tile.aspect, 0.6, 1.5) : 1
       const w = size * Math.sqrt(aspect), h = size / Math.sqrt(aspect)
       // Large cards drift inward so the crowd overlaps toward the center, like a fanned hand.

@@ -20,7 +20,7 @@ function LengthField({ value, onChange }: { value: number; onChange: (s: number)
           Length <output className="text-foreground tabular-nums">{value.toFixed(1)} s</output>
         </span>
         <Slider thumbLabel="Length" value={[value]} min={3} max={30} step={0.5} onValueChange={(v) => onChange(Array.isArray(v) ? v[0] : v)} />
-        <p className="text-xs text-muted-foreground">The motion stretches to fit. Every template loops, so a longer clip reads as slower motion.</p>
+        <p className="text-xs text-muted-foreground">The motion keeps its speed. A longer clip shows more of it.</p>
       </div>
     </Panel>
   )
@@ -30,7 +30,7 @@ export function GraphicsShowcaseTool() {
   const { brand, preset, showChrome, graphicsTemplate, graphicsSeconds, setGraphicsTemplate, setGraphicsSeconds } = useEditor()
   const clip = { timeline: [{ id: graphicsTemplate, duration: graphicsSeconds }], sceneId: graphicsTemplate }
   return (
-    <ToolPage tag="02 / Graphics showcase" title="Graphics showcase" hint="Your graphics in motion. Upload up to 5 pieces, pick a template and export the clip.">
+    <ToolPage tag="02 / Graphics showcase" title="Graphics showcase" hint="Your graphics in motion. Upload as many pieces as you like, pick a template and export the clip.">
       <ToolColumns
         left={
           <>

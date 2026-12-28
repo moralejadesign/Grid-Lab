@@ -6,9 +6,10 @@ import { TileView, Word, tilesOf, type Tile } from './shared'
 
 // Stack: one card faces the viewer and the rest of the deck recedes below it as thin slices,
 // narrowing and fading. Every step the top card lifts away and the deck rises one place,
-// so a new piece comes to the front. The brand name sits across the deck.
+// so a new piece comes to the front, every STEP seconds whatever the clip length.
+// The brand name sits across the deck.
 
-const STEPS = 18 // cards shown over the clip
+const STEP = 0.5 // seconds per card
 const DEPTH = 15 // slices visible under the top card
 const S = 300 // top card size
 const TOP = 190 // top card y
@@ -39,12 +40,13 @@ export const stack: Scene = {
   defaultDuration: 9,
   keyProgress: 0.4,
   needs: null,
-  Component: ({ brand, progress: p, preset }) => {
+  Component: ({ brand, progress: p, preset, seconds }) => {
     const K = theme(preset)
     const uid = useId().replace(/[^\w-]/g, '')
-    const tiles = tilesOf(brand, 12)
-    const step = Math.min(STEPS - 1, Math.floor(p * STEPS))
-    const e = eio(clamp((p * STEPS - step - (1 - MOVE)) / MOVE))
+    const tiles = tilesOf(brand, Math.max(12, brand.graphics.length))
+    const steps = (p * seconds) / STEP
+    const step = Math.floor(steps)
+    const e = eio(clamp((steps - step - (1 - MOVE)) / MOVE))
     const cx = W / 2
 
     const cards: { tile: Tile; key: number; g: Geo }[] = []

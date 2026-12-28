@@ -4,7 +4,6 @@
 
 import type { Graphic } from './types'
 
-export const MAX_GRAPHICS = 5
 const MAX_INPUT_BYTES = 25_000_000
 const MAX_EDGE = 1600
 const TYPES = ['image/png', 'image/jpeg', 'image/webp']

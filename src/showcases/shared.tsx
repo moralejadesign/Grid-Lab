@@ -64,6 +64,8 @@ export type Tile =
 /**
  * `n` tiles that mix the brand's graphics with palette cards, so a showcase reads as a system
  * even with one or two uploads. Graphics come first and alternate with color cards.
+ * When there are more graphics than half the tiles, every graphic shows once and the color cards
+ * that are left spread evenly between them. Pass at least `brand.graphics.length` to show them all.
  */
 export function tilesOf(brand: Brand, n: number): Tile[] {
   const images: Tile[] = brand.graphics.map((g) => ({ kind: 'image', src: g.src, aspect: g.width / g.height }))
@@ -74,6 +76,14 @@ export function tilesOf(brand: Brand, n: number): Tile[] {
     mark: brand.logo ? marks[i % 3] : i % 2 ? 'letter' : 'none',
   }))
   const out: Tile[] = []
+  if (images.length * 2 > n) {
+    const k = Math.min(images.length, n), c = n - k
+    for (let j = 0; j < k; j++) {
+      out.push(images[j])
+      if (Math.floor(((j + 1) * c) / k) > Math.floor((j * c) / k)) out.push(colors[out.length % colors.length])
+    }
+    return out
+  }
   for (let i = 0; out.length < n; i++) {
     if (images.length) out.push(images[i % images.length])
     if (out.length < n) out.push(colors[i % colors.length])

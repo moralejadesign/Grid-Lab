@@ -1,6 +1,6 @@
 # Grid Lab
 
-Web tool for designers that turns brand assets into animations. Upload a brand SVG (plus optional font, palette, photos and up to 5 graphics such as posts or posters) once, then pick a tool from the home page:
+Web tool for designers that turns brand assets into animations. Upload a brand SVG (plus optional font, palette, photos and any number of graphics such as posts or posters) once, then pick a tool from the home page:
 
 - **Brand video** (`/brand-video`): the frames every brand video shows (logo construction, safe area, layout grid, type anatomy, glyph set, color). The designer orders and times them into a video of any length. This tool gets the most options.
 - **Graphics showcase** (`/graphics-showcase`): the brand's graphics in motion, from templates: Carousel, Orbit, Spiral, Stack.
@@ -84,7 +84,7 @@ type Brand = {
     glyphs: Record<string, { d: string; advance: number; nodes: [number, number][]; handles: [number, number, number, number][] }>  // y-down, baseline 0
   }
   photos: string[]                // storage URLs
-  graphics: { src: string; width: number; height: number; name: string }[]  // up to 5; downscaled data URLs until storage exists
+  graphics: { src: string; width: number; height: number; name: string }[]  // no limit; downscaled data URLs until storage exists
   layout: { clearSpace: number; columns: number; margin: number }
 }
 ```
@@ -101,12 +101,12 @@ type Scene = {
   defaultDuration: number         // seconds
   keyProgress: number             // 0..1, the still used for thumbnails and PNG export
   needs: 'logo' | 'photos' | 'graphics' | null
-  Component: React.FC<{ brand: Brand; progress: number; preset: Preset }>
+  Component: React.FC<{ brand: Brand; progress: number; preset: Preset; seconds: number }>  // seconds: clip length
 }
 ```
 
 Rules for scenes:
-- A scene is a pure function of `brand`, `progress` and `preset`. Same input, same frame. Server rendering and visual tests depend on this.
+- A scene is a pure function of `brand`, `progress`, `preset` and `seconds`. Same input, same frame. Server rendering and visual tests depend on this.
 - Use the seeded `rng(seed)` helper for any randomness. Never `Math.random()`.
 - Draw in a 1920x1080 coordinate space and let the composition scale it.
 - Use the shared easing helpers (`eio`, `eout`, `seg`) so motion stays consistent across scenes.
@@ -117,7 +117,7 @@ Rules for scenes:
 ## Product rules
 
 - Videos have no length limit. A single scene runs 0.5 to 60 seconds.
-- Graphics uploads: at most 5, raster only (PNG, JPEG, WebP), never SVG.
+- Graphics uploads: no limit on count, raster only (PNG, JPEG, WebP), never SVG.
 - Sanitize every uploaded SVG with DOMPurify. Remove scripts, `foreignObject` and event attributes. Skip `<text>` and tell the user to convert text to outlines.
 - Uploaded fonts are private to the account that uploaded them. Never serve them from a public URL.
 - Export formats: MP4 (H.264), WebM fallback, PNG per frame, zip of all frames. Later: ProRes 4444 with alpha, GIF, 1:1, 4:5 and 9:16.

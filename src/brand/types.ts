@@ -40,6 +40,6 @@ export type Brand = {
   }
   font?: BrandFont
   photos: string[] // storage URLs
-  graphics: Graphic[] // posts, posters and other graphics, up to MAX_GRAPHICS
+  graphics: Graphic[] // posts, posters and other graphics, no limit
   layout: { clearSpace: number; columns: number; margin: number }
 }

@@ -70,7 +70,7 @@ function OptionCard({ o }: { o: Option }) {
       className="group flex flex-col overflow-hidden rounded-2xl bg-card shadow-card transition-shadow hover:ring-2 hover:ring-heat focus-visible:ring-2 focus-visible:ring-heat"
     >
       <div className="aspect-video bg-soft leading-none">
-        <SceneView scene={o.scene} brand={brand} preset={preset} progress={p} showChrome={showChrome} />
+        <SceneView scene={o.scene} brand={brand} preset={preset} progress={p} seconds={o.seconds} showChrome={showChrome} />
       </div>
       <div className="flex flex-1 flex-col gap-2 p-5">
         <Tag>{o.tag}</Tag>

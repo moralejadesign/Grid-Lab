@@ -17,8 +17,13 @@ const withGraphics: Brand = {
   ],
 }
 
-const render = (scene: (typeof graphicTemplates)[number], brand: Brand, progress: number) =>
-  renderToStaticMarkup(createElement(SceneView, { scene, brand, preset: drawnPreset, progress, showChrome: true }))
+const render = (scene: (typeof graphicTemplates)[number], brand: Brand, progress: number, seconds?: number) =>
+  renderToStaticMarkup(createElement(SceneView, { scene, brand, preset: drawnPreset, progress, seconds, showChrome: true }))
+
+const many: Brand = {
+  ...sampleBrand,
+  graphics: Array.from({ length: 40 }, (_, i) => ({ src: `${PIXEL}#${i}`, width: 800 + i * 10, height: 1000, name: `g${i}.png` })),
+}
 
 describe('showcases', () => {
   for (const scene of [...graphicTemplates, brandShowcase]) {
@@ -36,6 +41,29 @@ describe('showcases', () => {
     for (const scene of [...graphicTemplates, brandShowcase]) {
       expect(render(scene, withGraphics, 0.37)).toBe(render(scene, withGraphics, 0.37))
     }
+  })
+
+  it('keeps the same speed when the clip is longer', () => {
+    // Carousel, orbit and stack: the frame 3 seconds in matches whatever the clip length.
+    for (const scene of graphicTemplates.filter((t) => t.id !== 'gs-spiral')) {
+      expect(render(scene, withGraphics, 3 / 30, 30)).toBe(render(scene, withGraphics, 3 / 9, 9))
+    }
+  })
+
+  it('renders 40 graphics on every template', () => {
+    for (const scene of graphicTemplates) {
+      for (const seconds of [3, scene.defaultDuration, 40]) {
+        for (let i = 0; i <= 20; i++) expect(render(scene, many, i / 20, seconds)).not.toMatch(/NaN|Infinity/)
+      }
+    }
+  })
+
+  it('shows every graphic once when there are many', () => {
+    const tiles = tilesOf(many, 50)
+    const srcs = tiles.flatMap((t) => (t.kind === 'image' ? [t.src] : []))
+    expect(tiles).toHaveLength(50)
+    expect(new Set(srcs).size).toBe(40)
+    expect(srcs).toHaveLength(40)
   })
 
   it('fills tiles with palette cards when there are no graphics', () => {

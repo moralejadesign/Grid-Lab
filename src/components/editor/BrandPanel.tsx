@@ -6,7 +6,7 @@ import { sampleBrand } from '@/brand/sample'
 import { paletteName } from '@/brand/palette'
 import { MAX_SVG_BYTES, SvgError, parseSvg } from '@/brand/svg'
 import { FontError, parseFontFile } from '@/brand/font'
-import { GraphicError, MAX_GRAPHICS, loadGraphic } from '@/brand/graphics'
+import { GraphicError, loadGraphic } from '@/brand/graphics'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ColorPicker } from '@/components/ui/ColorPicker'
@@ -18,7 +18,7 @@ import { useEditor } from './store'
 import { Field, Panel, Section, StatusLine, type Status } from './Section'
 
 const FONT_HINT: Status = { tone: 'muted', text: 'Optional. TTF, OTF, WOFF or WOFF2. Without it, type frames use Hanken Grotesk.' }
-const GRAPHICS_HINT: Status = { tone: 'muted', text: `Up to ${MAX_GRAPHICS} posts, posters or other graphics as PNG, JPEG or WebP.` }
+const GRAPHICS_HINT: Status = { tone: 'muted', text: 'Posts, posters or other graphics as PNG, JPEG or WebP. Add as many as you like.' }
 const SAMPLE_STATUS: Status = { tone: 'muted', text: 'Sample brand loaded. Upload your SVG to replace it.' }
 
 const BACKGROUNDS = [
@@ -35,7 +35,7 @@ export type BrandPanelMode = 'video' | 'graphics' | 'brand'
 
 const HINTS: Record<BrandPanelMode, string> = {
   video: 'Upload the logo as SVG. Convert text to outlines first so letters are drawn as shapes.',
-  graphics: 'Add up to 5 graphics. The logo, font and palette fill the color cards between them.',
+  graphics: 'Add as many graphics as you like. The logo, font and palette fill the color cards between them.',
   brand: 'Upload the logo as SVG, plus the font, palette and graphics you want on the board.',
 }
 
@@ -50,10 +50,8 @@ export function BrandPanel({ mode = 'video' }: { mode?: BrandPanelMode }) {
   const [graphicsStatus, setGraphicsStatus] = useState<Status>(GRAPHICS_HINT)
 
   async function onGraphics(files: File[]) {
-    const room = MAX_GRAPHICS - brand.graphics.length
-    const take = files.slice(0, room)
     const loaded = [], problems: string[] = []
-    for (const f of take) {
+    for (const f of files) {
       try {
         loaded.push(await loadGraphic(f))
       } catch (e) {
@@ -62,10 +60,9 @@ export function BrandPanel({ mode = 'video' }: { mode?: BrandPanelMode }) {
     }
     if (loaded.length) addGraphics(loaded)
     const total = brand.graphics.length + loaded.length
-    if (files.length > room) problems.push(`Only ${MAX_GRAPHICS} graphics fit. ${files.length - room} ${files.length - room === 1 ? 'was' : 'were'} left out.`)
     setGraphicsStatus({
       tone: problems.length ? 'warn' : 'good',
-      text: [`${total} of ${MAX_GRAPHICS} graphics.`, ...problems].join(' '),
+      text: [`${total} ${total === 1 ? 'graphic' : 'graphics'}.`, ...problems].join(' '),
     })
   }
 
@@ -156,7 +153,7 @@ export function BrandPanel({ mode = 'video' }: { mode?: BrandPanelMode }) {
 
         <div className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <Button variant="outline" disabled={brand.graphics.length >= MAX_GRAPHICS} onClick={() => graphicsRef.current?.click()}>Add graphics</Button>
+            <Button variant="outline" onClick={() => graphicsRef.current?.click()}>Add graphics</Button>
             <input
               ref={graphicsRef}
               type="file"
@@ -184,7 +181,7 @@ export function BrandPanel({ mode = 'video' }: { mode?: BrandPanelMode }) {
                     className="absolute -top-2 -right-2 rounded-full bg-background"
                     onClick={() => {
                       removeGraphic(i)
-                      setGraphicsStatus(brand.graphics.length - 1 ? { tone: 'muted', text: `${brand.graphics.length - 1} of ${MAX_GRAPHICS} graphics.` } : GRAPHICS_HINT)
+                      setGraphicsStatus(brand.graphics.length - 1 ? { tone: 'muted', text: `${brand.graphics.length - 1} ${brand.graphics.length - 1 === 1 ? 'graphic' : 'graphics'}.` } : GRAPHICS_HINT)
                     }}
                   >
                     <XIcon />

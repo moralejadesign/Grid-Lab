@@ -2,7 +2,13 @@ import type React from 'react'
 import type { Brand } from '@/brand/types'
 import type { Preset } from '@/presets/types'
 
-export type SceneProps = { brand: Brand; progress: number; preset: Preset }
+export type SceneProps = {
+  brand: Brand
+  progress: number
+  preset: Preset
+  /** Length of the clip in seconds, for scenes that keep a fixed speed and show more motion in a longer clip. */
+  seconds: number
+}
 
 export type Scene = {
   id: string

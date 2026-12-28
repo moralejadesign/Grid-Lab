@@ -10,6 +10,7 @@ export type FrameInput = {
   brand: Brand
   preset: Preset
   progress: number
+  seconds?: number
   showChrome: boolean
   dip?: number
 }

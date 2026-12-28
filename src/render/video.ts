@@ -53,7 +53,7 @@ export async function exportVideo(o: VideoExport): Promise<{ blob: Blob; ext: 'm
     for (let i = 0; i < frames; i++) {
       if (o.signal.aborted) throw new DOMException('Export canceled', 'AbortError')
       const f = frameAt(slots, i / FPS, o.preset)!
-      await drawFrame(ctx, { scene: f.slot.scene, brand: o.brand, preset: o.preset, progress: f.progress, showChrome: o.showChrome, dip: f.dip }, css)
+      await drawFrame(ctx, { scene: f.slot.scene, brand: o.brand, preset: o.preset, progress: f.progress, seconds: f.slot.duration, showChrome: o.showChrome, dip: f.dip }, css)
       await source.add(i / FPS, 1 / FPS)
       if (i % 5 === 0) o.onProgress(i / frames)
     }

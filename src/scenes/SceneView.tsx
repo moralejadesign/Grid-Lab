@@ -11,6 +11,8 @@ type Props = {
   brand: Brand
   preset: Preset
   progress: number
+  /** Clip length in seconds. Defaults to the scene's own duration. */
+  seconds?: number
   /** Register marks and labels on top of the scene. */
   showChrome: boolean
   /** 0..1 dip to background over the whole frame, for transitions. */
@@ -20,7 +22,7 @@ type Props = {
 }
 
 /** One frame of a scene: background, the scene, then the Grid Lab template. Pure, so it works in the Player, thumbnails and server renders. */
-export const SceneView: React.FC<Props> = ({ scene, brand, preset, progress, showChrome, dip = 0, exportSize }) => {
+export const SceneView: React.FC<Props> = ({ scene, brand, preset, progress, seconds, showChrome, dip = 0, exportSize }) => {
   const K = theme(preset)
   const C = scene.Component
   return (
@@ -34,7 +36,7 @@ export const SceneView: React.FC<Props> = ({ scene, brand, preset, progress, sho
     >
       {exportSize && <style>{exportSize.css}</style>}
       <rect width={W} height={H} fill={K.bg} />
-      <C brand={brand} preset={preset} progress={clamp(progress)} />
+      <C brand={brand} preset={preset} progress={clamp(progress)} seconds={seconds ?? scene.defaultDuration} />
       {dip > 0 && <rect width={W} height={H} fill={K.bg} opacity={dip} />}
       {showChrome && <Template brand={brand} K={K} />}
     </svg>

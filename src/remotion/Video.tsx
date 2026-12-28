@@ -14,5 +14,5 @@ export const Video: React.FC<VideoProps> = ({ brand, preset, timeline, showChrom
   const f = frameAt(sequence(timeline, brand), frame / fps, preset)
   if (!f) return <svg viewBox="0 0 1920 1080" width="100%" height="100%"><rect width={1920} height={1080} fill={preset.background} /></svg>
   const { slot, progress, dip } = f
-  return <SceneView scene={slot.scene} brand={brand} preset={preset} progress={progress} showChrome={showChrome} dip={dip} />
+  return <SceneView scene={slot.scene} brand={brand} preset={preset} progress={progress} seconds={slot.duration} showChrome={showChrome} dip={dip} />
 }

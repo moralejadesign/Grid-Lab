@@ -1,6 +1,5 @@
 import { create } from 'zustand'
 import type { Brand, BrandFont, Graphic } from '@/brand/types'
-import { MAX_GRAPHICS } from '@/brand/graphics'
 import { sampleBrand } from '@/brand/sample'
 import { nameFromFile, paletteFromColors } from '@/brand/palette'
 import type { ParsedSvg } from '@/brand/svg'
@@ -97,7 +96,7 @@ export const useEditor = create<EditorState>((set) => ({
   setFont: (font) => set((s) => ({ brand: { ...s.brand, font } })),
   addGraphics: (graphics) =>
     set((s) => {
-      const next = [...s.brand.graphics, ...graphics].slice(0, MAX_GRAPHICS)
+      const next = [...s.brand.graphics, ...graphics]
       // The first upload puts the Graphics scene in the video.
       const timeline = s.brand.graphics.length === 0 && next.length && !s.timeline.some((t) => t.id === 'graphics')
         ? [...s.timeline, { id: 'graphics', duration: sceneById('graphics')!.defaultDuration }].sort((a, b) => order(a.id) - order(b.id))

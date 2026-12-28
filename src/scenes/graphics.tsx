@@ -7,7 +7,9 @@ import { clamp, eio, seg } from '@/lib/motion'
 // the current piece large in the center, its neighbours smaller behind it on both sides.
 // Each step holds, then the row slides one place: the next piece moves to the center and grows,
 // the old one shrinks behind. With three or more pieces the row loops back to the first.
+// Each step lasts STEP seconds whatever the clip length, so a longer clip shows more pieces.
 
+const STEP = 1.5 // seconds per piece
 const CENTER_H = 760 // height of the center card
 const SIDE_SCALE = 0.74 // side cards relative to the center card
 const SPACING = 420 // horizontal distance between card centers at rest
@@ -21,7 +23,7 @@ export const graphics: Scene = {
   defaultDuration: 5,
   keyProgress: 0.3,
   needs: 'graphics',
-  Component: ({ brand, progress: p, preset }) => {
+  Component: ({ brand, progress: p, preset, seconds }) => {
     const K = theme(preset)
     const uid = useId().replace(/[^\w-]/g, '')
     const list = brand.graphics
@@ -30,8 +32,9 @@ export const graphics: Scene = {
     const loop = n >= 3
 
     // Continuous position of the center: step k, then a slide toward k + 1 in the last 45% of the step.
-    const k = Math.min(n - 1, Math.floor(p * n))
-    const local = p * n - k
+    const steps = (p * seconds) / STEP
+    const k = loop ? Math.floor(steps) : Math.min(n - 1, Math.floor(steps))
+    const local = steps - k
     // Without a loop the last piece stays put; with one, it slides on to the first again.
     const center = k + (loop || k < n - 1 ? eio(seg(local, 0.55, 1)) : 0)
 
