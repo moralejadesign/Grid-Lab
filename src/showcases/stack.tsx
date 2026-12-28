@@ -2,7 +2,8 @@ import { useId } from 'react'
 import type { Scene } from '@/scenes/types'
 import { W, theme } from '@/scenes/shared'
 import { clamp, eio, lerp } from '@/lib/motion'
-import { TileView, Word, tilesOf, type Tile } from './shared'
+import { Word } from '@/scenes/glyphs'
+import { TileView, tilesOf, type Tile } from './shared'
 
 // Stack: one card faces the viewer and the rest of the deck recedes below it as thin slices,
 // narrowing and fading. Every step the top card lifts away and the deck rises one place,

@@ -2,7 +2,8 @@ import { useId } from 'react'
 import type { Scene } from '@/scenes/types'
 import { H, W, theme } from '@/scenes/shared'
 import { clamp, eout, seg } from '@/lib/motion'
-import { TileView, Word, tilesOf } from './shared'
+import { Word } from '@/scenes/glyphs'
+import { TileView, tilesOf } from './shared'
 
 // Orbit: the tiles sit on a ring that turns at a fixed speed, once every REV seconds.
 // Tiles near three o'clock swell into large cards; everywhere else they shrink to chips.

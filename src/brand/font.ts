@@ -6,10 +6,18 @@
 import type { Font, FontCollection, PathCommand } from 'fontkit'
 import type { BrandFont, GlyphOutline } from './types'
 
-/** Characters every type scene can draw: Latin letters, figures, common punctuation and accents. */
+/** The characters the glyph set scene shows: Latin letters, figures, common punctuation and accents. */
 export const CHARSET =
   'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789&@#%?!.,:;\'"-()/ ' +
   'ÁÀÂÄÃÅÇÉÈÊËÍÌÎÏÑÓÒÔÖÕÚÙÛÜÝáàâäãåçéèêëíìîïñóòôöõúùûüýß'
+
+const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => String.fromCodePoint(from + i)).join('')
+
+/** Also read from the font, so names and copy in other languages draw in full: the rest of Latin, Vietnamese, Greek, Cyrillic, typographic punctuation and symbols. */
+const EXTRA_CHARS =
+  range(0xa1, 0x17f) + 'ȘșȚțẞƠơƯư' + range(0x1ea0, 0x1ef9) + range(0x370, 0x3ff) + range(0x400, 0x45f) + 'ҐґҒғҚқҢңҮүҰұӘәӨө' +
+  range(0x2010, 0x2027) + '‹›⁄€₺₽₴₹₿№™←↑→↓−×[]{}<>=+*_|~^`$\\'
+const READ_CHARS = new Set([...CHARSET, ...EXTRA_CHARS])
 
 const r = (n: number) => Math.round(n) + 0 // + 0 turns -0 into 0
 
@@ -78,7 +86,7 @@ export function fontFromFontkit(input: Font | FontCollection, opts: { weight?: n
   const base = 'fonts' in input ? input.fonts[0] : input
   const font = instance(base, opts.weight ?? 500)
   const glyphs: Record<string, GlyphOutline> = {}
-  for (const ch of CHARSET) {
+  for (const ch of READ_CHARS) {
     const cp = ch.codePointAt(0)!
     if (!font.hasGlyphForCodePoint(cp)) continue
     const g = font.glyphForCodePoint(cp)
@@ -118,7 +126,7 @@ export async function parseFontFile(file: File): Promise<BrandFont> {
     throw new FontError('Could not read that font file. Export it again as TTF or OTF and try again.')
   }
   const font = fontFromFontkit(parsed, { file: file.name })
-  const count = Object.keys(font.glyphs).length
+  const count = [...CHARSET].filter((ch) => font.glyphs[ch]).length
   if (count < 26) throw new FontError(`That font has only ${count} of the letters Grid Lab draws. Use a font with the full Latin alphabet.`)
   return font
 }

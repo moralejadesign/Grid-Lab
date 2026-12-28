@@ -110,7 +110,7 @@ Rules for scenes:
 - Use the seeded `rng(seed)` helper for any randomness. Never `Math.random()`.
 - Draw in a 1920x1080 coordinate space and let the composition scale it.
 - Use the shared easing helpers (`eio`, `eout`, `seg`) so motion stays consistent across scenes.
-- Draw type from `fontOf(brand)` outlines with the `Glyph` helper (`src/scenes/glyphs.tsx`), never with `<text>` in the brand font. Outlines need no font loading, so preview, export and server renders match.
+- Draw type from `fontOf(brand)` outlines with the `Word` (lines of text) and `Glyph` (one glyph with its construction) helpers (`src/scenes/glyphs.tsx`), never with `<text>` in the brand font. Outlines need no font loading, so preview, export and server renders match.
 - If a scene needs an optional asset, declare it in `needs`. The editor hides scenes whose needs are missing.
 - Port the math from `reference/prototype.html` before inventing new behavior. That file is the working spec for all 11 scenes.
 

@@ -1,5 +1,6 @@
 import type { Scene } from './types'
-import { H, LogoSolid, Txt, W, familyOf, place, theme } from './shared'
+import { H, LogoSolid, W, place, theme } from './shared'
+import { Word } from './glyphs'
 import { eio, eout, seg } from '@/lib/motion'
 
 export const layout: Scene = {
@@ -11,7 +12,6 @@ export const layout: Scene = {
   needs: null,
   Component: ({ brand, progress: p, preset }) => {
     const K = theme(preset)
-    const family = familyOf(brand, preset)
     // A4 portrait page centered on the canvas.
     const ph = 740, pw = Math.round((ph * 210) / 297), px = (W - pw) / 2, py = (H - ph) / 2
     const m = pw * brand.layout.margin, g = m * 0.45, n = brand.layout.columns
@@ -51,9 +51,7 @@ export const layout: Scene = {
         {brand.logo ? (
           <LogoSolid brand={brand} pl={place(brand.logo.bbox, px + pw / 2, ly + 36, lw * 0.4, 54)} a={la} />
         ) : (
-          <Txt x={px + pw / 2} y={ly + 36} size={32} weight={700} align="center" col={K.ink} a={la} family={family}>
-            {brand.name || 'Brand'}
-          </Txt>
+          <Word brand={brand} text={brand.name || 'Brand'} x={px + pw / 2} y={ly + 36} size={32} align="center" base="middle" fill={K.ink} a={la} maxWidth={lw} />
         )}
       </g>
     )

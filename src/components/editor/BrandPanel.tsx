@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Slider } from '@/components/ui/slider'
+import { fontOf, missingGlyphs } from '@/scenes/glyphs'
 import { useEditor } from './store'
 import { Field, Panel, Section, StatusLine, type Status } from './Section'
 
@@ -99,6 +100,9 @@ export function BrandPanel({ mode = 'video' }: { mode?: BrandPanelMode }) {
     }
   }
 
+  const font = fontOf(brand)
+  const missing = missingGlyphs(font, [brand.name, brand.openingLine, ...brand.principles, ...palette.map((c) => c.name)].join(''))
+
   const bgValue = BACKGROUNDS.some((b) => b.value === preset.background) ? preset.background : 'custom'
 
   return (
@@ -150,6 +154,9 @@ export function BrandPanel({ mode = 'video' }: { mode?: BrandPanelMode }) {
           />
         </div>
         <StatusLine status={fontStatus} />
+        {missing.length > 0 && (
+          <StatusLine status={{ tone: 'warn', text: `${font.family} has no ${missing.slice(0, 12).join(' ')}${missing.length > 12 ? ' and others' : ''}. ${brand.font ? 'Lines with them use Hanken Grotesk where it can draw more of them. The rest' : 'Those characters'} will be missing. Upload a font that includes them.` }} />
+        )}
 
         <div className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">

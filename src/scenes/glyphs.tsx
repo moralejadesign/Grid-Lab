@@ -6,7 +6,19 @@ import { eout, seg } from '@/lib/motion'
 export const fontOf = (brand: Brand): BrandFont => brand.font ?? defaultFont
 
 /** Characters of `text` the font can draw, in order. */
-export const drawable = (font: BrandFont, text: string) => [...text].filter((ch) => ch === ' ' || font.glyphs[ch])
+export const drawable = (font: BrandFont, text: string) => chars(text).filter((ch) => ch === ' ' || font.glyphs[ch])
+
+// Composed form: file names on macOS spell "é" as two characters, which no single glyph matches.
+const chars = (text: string) => [...text.normalize('NFC')]
+
+/** Characters of `text` the font has no glyph for, each once. */
+export const missingGlyphs = (font: BrandFont, text: string) => [...new Set(chars(text).filter((ch) => ch.trim() && !font.glyphs[ch]))]
+
+/** The font a line is set in: the brand's, unless it lacks characters the built-in one can draw. A line never mixes fonts. */
+const lineFont = (brand: Brand, text: string) => {
+  const font = fontOf(brand)
+  return missingGlyphs(defaultFont, text).length < missingGlyphs(font, text).length ? defaultFont : font
+}
 
 export type Placed = { ch: string; g: GlyphOutline | undefined; x: number }
 
@@ -20,6 +32,44 @@ export function layout(font: BrandFont, chars: string[]): { placed: Placed[]; wi
     return p
   })
   return { placed, width: x }
+}
+
+/** Width of `text` at em `size`, in frame pixels, as `Word` draws it. */
+export function wordWidth(brand: Brand, text: string, size: number) {
+  const font = lineFont(brand, text)
+  return layout(font, drawable(font, text)).width * (size / font.unitsPerEm)
+}
+
+type WordProps = {
+  brand: Brand
+  text: string
+  /** Anchor x, baseline y (or the middle of the capitals, see `base`) and em size, all in frame pixels. */
+  x: number
+  y: number
+  size: number
+  align?: 'left' | 'center' | 'right'
+  base?: 'alphabetic' | 'middle'
+  fill: string
+  a?: number
+  /** Shrinks the size so the line is at most this wide. */
+  maxWidth?: number
+}
+
+/** A line of text drawn from the brand font's outlines. */
+export const Word: React.FC<WordProps> = ({ brand, text, x, y, size, align = 'left', base = 'alphabetic', fill, a = 1, maxWidth }) => {
+  if (a <= 0 || !text) return null
+  const font = lineFont(brand, text)
+  const line = layout(font, drawable(font, text))
+  const fit = maxWidth && line.width ? Math.min(1, maxWidth / ((line.width * size) / font.unitsPerEm)) : 1
+  const s = (size * fit) / font.unitsPerEm
+  const w = line.width * s
+  const x0 = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x
+  const y0 = base === 'middle' ? y + (font.metrics.capHeight * s) / 2 : y
+  return (
+    <g fill={fill} opacity={a}>
+      {line.placed.map((p, i) => p.g && <path key={i} d={p.g.d} transform={`translate(${x0 + p.x * s} ${y0}) scale(${s})`} />)}
+    </g>
+  )
 }
 
 type GlyphProps = {

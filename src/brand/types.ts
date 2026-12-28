@@ -21,7 +21,7 @@ export type BrandFont = {
   file: string // storage URL once accounts exist; the file name until then
   unitsPerEm: number
   metrics: { xHeight: number; capHeight: number; ascender: number; descender: number } // font units
-  glyphs: Record<string, GlyphOutline> // see CHARSET in font.ts
+  glyphs: Record<string, GlyphOutline> // see CHARSET and EXTRA_CHARS in font.ts
 }
 
 /** An uploaded graphic, downscaled and stored inline so exported frames can draw it. */

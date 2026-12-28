@@ -1,5 +1,6 @@
 import type { Scene } from './types'
-import { H, W, Txt, familyOf, theme } from './shared'
+import { H, W, theme } from './shared'
+import { Word } from './glyphs'
 import { clamp, eio, lerp, rng, seg } from '@/lib/motion'
 
 const R = 308
@@ -35,7 +36,6 @@ export const principles: Scene = {
   needs: null,
   Component: ({ brand, progress: p, preset }) => {
     const K = theme(preset)
-    const family = familyOf(brand, preset)
     const cx = W * 0.3, cy = H / 2
     const words = brand.principles.length ? brand.principles.slice(0, 6) : [brand.name || 'Brand']
     const nK = words.length
@@ -73,9 +73,7 @@ export const principles: Scene = {
           )
         })}
         {words.map((w, i) => (
-          <Txt key={i} x={x} y={y0 + i * lh} size={32} weight={600} col={K.ink} family={family} a={(0.25 + 0.75 * clamp(1 - Math.abs(i - f))) * la}>
-            {w}
-          </Txt>
+          <Word key={i} brand={brand} text={w} x={x} y={y0 + i * lh} size={32} base="middle" fill={K.ink} a={(0.25 + 0.75 * clamp(1 - Math.abs(i - f))) * la} />
         ))}
         {la > 0 && <circle cx={x - 32} cy={y0 + f * lh} r={6} fill={K.ink} opacity={la} />}
       </g>

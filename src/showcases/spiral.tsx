@@ -2,7 +2,8 @@ import { useId } from 'react'
 import type { Scene } from '@/scenes/types'
 import { H, W, theme } from '@/scenes/shared'
 import { eio, lerp, rng, seg } from '@/lib/motion'
-import { TileView, Word, tilesOf } from './shared'
+import { Word } from '@/scenes/glyphs'
+import { TileView, tilesOf } from './shared'
 
 // Spiral: a deck sits in the center over the brand name.
 //   cards peel off the deck one by one and spiral out into a wide ring

@@ -1,47 +1,11 @@
 import type React from 'react'
 import type { Brand } from '@/brand/types'
 import { hexRgb, lum } from '@/lib/color'
-import { drawable, fontOf, layout } from '@/scenes/glyphs'
+import { Word } from '@/scenes/glyphs'
 import { LogoSolid, place } from '@/scenes/shared'
 
-// Shared pieces for the showcase animations: brand type set from outlines, and tiles (cards)
-// that hold a graphic, or a palette color with the logo or a letter on it.
-
-type WordProps = {
-  brand: Brand
-  text: string
-  /** Anchor x, baseline y and em size, all in frame pixels. */
-  x: number
-  y: number
-  size: number
-  align?: 'left' | 'center' | 'right'
-  fill: string
-  a?: number
-  /** Shrinks the size so the line is at most this wide. */
-  maxWidth?: number
-}
-
-/** A line of text drawn from the brand font's outlines. */
-export const Word: React.FC<WordProps> = ({ brand, text, x, y, size, align = 'left', fill, a = 1, maxWidth }) => {
-  if (a <= 0 || !text) return null
-  const font = fontOf(brand)
-  const line = layout(font, drawable(font, text))
-  const fit = maxWidth && line.width ? Math.min(1, maxWidth / ((line.width * size) / font.unitsPerEm)) : 1
-  const s = (size * fit) / font.unitsPerEm
-  const w = line.width * s
-  const x0 = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x
-  return (
-    <g fill={fill} opacity={a}>
-      {line.placed.map((p, i) => p.g && <path key={i} d={p.g.d} transform={`translate(${x0 + p.x * s} ${y}) scale(${s})`} />)}
-    </g>
-  )
-}
-
-/** Width of `text` at em `size`, in frame pixels. */
-export function wordWidth(brand: Brand, text: string, size: number) {
-  const font = fontOf(brand)
-  return layout(font, drawable(font, text)).width * (size / font.unitsPerEm)
-}
+// Shared pieces for the showcase animations: tiles (cards) that hold a graphic,
+// or a palette color with the logo or a letter on it.
 
 /** Readable ink on a colored surface. */
 export const inkOn = (hex: string) => (lum(hex) < 0.55 ? '#ffffff' : '#0b0b0b')

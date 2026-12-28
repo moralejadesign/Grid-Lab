@@ -4,7 +4,8 @@ import type { Brand } from '@/brand/types'
 import type { Scene } from '@/scenes/types'
 import { H, LogoShape, LogoSolid, W, place, theme } from '@/scenes/shared'
 import { clamp, eio, eout, lerp, seg } from '@/lib/motion'
-import { TileView, Word, accentOf, inkOn, tilesOf, type Tile } from './shared'
+import { Word } from '@/scenes/glyphs'
+import { TileView, accentOf, inkOn, tilesOf, type Tile } from './shared'
 
 // Brand showcase: the brand's components laid out as one board.
 //   0.00 to 0.20  the frame is the brand color; the logo draws on, then fills

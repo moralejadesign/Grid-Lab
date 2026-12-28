@@ -1,5 +1,6 @@
 import type { Scene } from './types'
-import { H, LogoSolid, Txt, W, familyOf, place, theme } from './shared'
+import { H, LogoSolid, W, place, theme } from './shared'
+import { Word } from './glyphs'
 import { eio, eout, seg } from '@/lib/motion'
 
 export const safe: Scene = {
@@ -12,7 +13,6 @@ export const safe: Scene = {
   Component: ({ brand, progress: p, preset }) => {
     if (!brand.logo) return null
     const K = theme(preset)
-    const family = familyOf(brand, preset)
     const pl = place(brand.logo.bbox, W / 2, H / 2, 520, 400)
     const u = Math.min(pl.w, pl.h) * brand.layout.clearSpace
     const { ox: bx, oy: by, w: bw, h: bh } = pl
@@ -33,7 +33,7 @@ export const safe: Scene = {
             {xa > 0 && xBoxes.map(([sx, sy], i) => (
               <g key={i}>
                 <rect x={sx} y={sy} width={m} height={m} fill="none" stroke={K.ink} strokeWidth={1.1} opacity={0.9 * xa} />
-                <Txt x={sx + m / 2} y={sy + m / 2} size={Math.max(10, Math.min(28, m * 0.45))} weight={600} align="center" col={K.ink} a={xa} family={family}>x</Txt>
+                <Word brand={brand} text="x" x={sx + m / 2} y={sy + m / 2} size={Math.max(10, Math.min(28, m * 0.45))} align="center" base="middle" fill={K.ink} a={xa} />
               </g>
             ))}
             {ca > 0 && corners.map(([sx, sy], i) => (

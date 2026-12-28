@@ -1,5 +1,6 @@
 import type { Scene } from './types'
-import { H, LogoSolid, Txt, W, familyOf, place, theme } from './shared'
+import { H, LogoSolid, W, place, theme } from './shared'
+import { Word } from './glyphs'
 import { eout, seg } from '@/lib/motion'
 
 export const outro: Scene = {
@@ -13,7 +14,7 @@ export const outro: Scene = {
     const K = theme(preset)
     const a = eout(seg(p, 0, 0.4))
     if (!brand.logo) {
-      return <Txt x={W / 2} y={H / 2} size={130} weight={700} align="center" col={K.ink} a={a} family={familyOf(brand, preset)}>{brand.name || 'Brand'}</Txt>
+      return <Word brand={brand} text={brand.name || 'Brand'} x={W / 2} y={H / 2} size={130} align="center" base="middle" fill={K.ink} a={a} maxWidth={W * 0.84} />
     }
     const sc = 0.94 + 0.06 * a
     return (

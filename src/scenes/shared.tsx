@@ -100,6 +100,7 @@ type TxtProps = {
 
 const ANCHOR = { left: 'start', center: 'middle', right: 'end' } as const
 
+/** Interface-style labels in the preset font. For brand type use `Word`, which draws the font's outlines. */
 export const Txt: React.FC<TxtProps> = ({ x, y, children, size = 16, weight = 500, align = 'left', base = 'middle', col, a = 1, family }) => {
   if (a <= 0) return null
   return (
@@ -119,7 +120,3 @@ export const Txt: React.FC<TxtProps> = ({ x, y, children, size = 16, weight = 50
     </text>
   )
 }
-
-/** Brand font if uploaded, otherwise the preset's grotesk. */
-export const familyOf = (brand: Brand, preset: Preset) =>
-  brand.font ? `"${brand.font.family}", ${preset.fontFamily}` : preset.fontFamily

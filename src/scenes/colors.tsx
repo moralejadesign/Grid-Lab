@@ -1,5 +1,6 @@
 import type { Scene } from './types'
-import { H, Txt, W, familyOf, theme } from './shared'
+import { H, W, theme } from './shared'
+import { Word } from './glyphs'
 import { eio, eout, lerp, rng, seg } from '@/lib/motion'
 import { hexRgb, lum } from '@/lib/color'
 
@@ -18,7 +19,6 @@ export const colors: Scene = {
   needs: null,
   Component: ({ brand, progress: p, preset }) => {
     const K = theme(preset)
-    const family = familyOf(brand, preset)
     const pal = brand.palette.length ? brand.palette.slice(0, 6) : [{ name: 'Ink', hex: K.ink }]
     const n = pal.length
     const phase = 0.76
@@ -42,9 +42,9 @@ export const colors: Scene = {
           return (
             <g key={i}>
               <circle cx={x} cy={y} r={r} fill={col.hex} stroke={edge} strokeWidth={1} />
-              <Txt x={x} y={y - 30} size={24} weight={700} align="center" col={tc} a={la} family={family}>{col.name || col.hex.toUpperCase()}</Txt>
-              <Txt x={x} y={y + 6} size={19} weight={500} align="center" col={tc} a={la} family={family}>{'HEX  ' + col.hex.toUpperCase()}</Txt>
-              <Txt x={x} y={y + 34} size={19} weight={500} align="center" col={tc} a={la} family={family}>{`RGB  ${rv} ${gv} ${bv}`}</Txt>
+              <Word brand={brand} text={col.name || col.hex.toUpperCase()} x={x} y={y - 30} size={24} align="center" base="middle" fill={tc} a={la} />
+              <Word brand={brand} text={`HEX ${col.hex.toUpperCase()}`} x={x} y={y + 6} size={19} align="center" base="middle" fill={tc} a={la} />
+              <Word brand={brand} text={`RGB ${rv} ${gv} ${bv}`} x={x} y={y + 34} size={19} align="center" base="middle" fill={tc} a={la} />
             </g>
           )
         })}
